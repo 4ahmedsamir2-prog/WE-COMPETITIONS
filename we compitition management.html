@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Competitions Management</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #003366 0%, #005577 100%);
+            margin: 0;
+            padding: 20px;
+            color: #fff;
+            text-align: center;
+            position: relative;
+        }
+
+        /* علامة مائية خفيفة في الخلفية */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            height: auto;
+            background: url('https://www.egyxam.com/Images/Schools/Profile-2721.jpg') no-repeat center;
+            background-size: contain;
+            opacity: 0.15;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        header {
+            background: linear-gradient(135deg, #001122 0%, #003366 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        header img {
+            max-width: 100px;
+            margin-right: 20px;
+            border-radius: 10px;
+        }
+
+        nav {
+            margin: 20px 0;
+        }
+
+        nav button {
+            margin: 0 10px;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #004488 0%, #006699 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        nav button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        section {
+            background: linear-gradient(135deg, #005577 0%, #007799 100%);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            display: none;
+            max-width: 1200px;
+            /* زيادة العرض لاستيعاب المزيد من البطاقات */
+            margin: 0 auto;
+        }
+
+        section.active {
+            display: block;
+        }
+
+        h2 {
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        form {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        input,
+        select,
+        button {
+            display: block;
+            width: 100%;
+            margin: 15px 0;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #003366;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 52, 102, 0.5);
+        }
+
+        button {
+            background: linear-gradient(135deg, #007799 0%, #0099bb 100%);
+            color: white;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        #results img {
+            width: 100%;
+            margin-top: 25px;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        /* القوائم مترتبة أفقياً في مربعات كبيرة بألوان مختلفة */
+        .horizontal-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .box {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            width: 300px;
+            height: 150px;
+            text-align: center;
+            color: #003366;
+            font-size: 20px;
+            font-weight: bold;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .box:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* بطاقات المسابقات كبيرة الحجم وملونة حسب الصعوبة */
+        .competition-card {
+            width: 350px;
+            /* أكبر من البطاقات العادية */
+            height: 200px;
+            /* أكبر */
+            padding: 40px;
+            font-size: 24px;
+            /* خط أكبر */
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .competition-card.difficulty-easy {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            /* أخضر فاتح لسهل */
+            color: white;
+        }
+
+        .competition-card.difficulty-medium {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            /* أصفر لمتوسط */
+            color: #003366;
+        }
+
+        .competition-card.difficulty-hard {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            /* أحمر فاتح لصعب */
+            color: white;
+        }
+
+        /* ألوان مختلفة لكل طالب (بناءً على nth-child) */
+        .box:nth-child(1) {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+
+        /* أزرق */
+        .box:nth-child(2) {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        /* وردي */
+        .box:nth-child(3) {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        /* أزرق فاتح */
+        .box:nth-child(4) {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+        }
+
+        /* أخضر */
+        .box:nth-child(5) {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+
+        /* برتقالي */
+        .box:nth-child(6) {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #003366;
+        }
+
+        /* أزرق فاتح */
+        .box:nth-child(7) {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            color: white;
+        }
+
+        /* أحمر فاتح */
+        .box:nth-child(8) {
+            background: linear-gradient(135deg, #d299c2 0%, #fef9d7 100%);
+            color: #003366;
+        }
+
+        /* بنفسجي */
+        /* جدول الشهادات */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+            color: #003366;
+        }
+
+        th {
+            background: #007799;
+            color: white;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .container {
+            margin-bottom: 40px;
+        }
+
+        input {
+            padding: 10px;
+            width: 250px;
+            border-radius: 5px;
+            border: none;
+            margin-right: 10px;
+        }
+
+        #certificates input {
+            display: block;
+            width: 100%;
+            margin: 15px 0;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #003366;
+            border: rgb(54, 54, 194) 2px solid;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #00c6ff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #0072ff;
+        }
+        #register-form input{
+            border-radius: 20px;
+            width: 350px;
+
+        }
+
+        /* Certificate Style */
+        .certificate {
+            display: none;
+            background: white;
+            color: #333;
+            padding: 40px;
+            width: 600px;
+            margin: auto;
+            border: 8px solid #00c6ff;
+            border-radius: 15px;
+        }
+
+        .certificate h1 {
+            color: #0072ff;
+        }
+
+        .certificate h2 {
+            margin: 20px 0;
+        }
+
+        .date {
+            display: block;
+            margin-top: 30px;
+            font-weight: bold;
+        }
+
+        /* أيقونات بسيطة باستخدام CSS */
+        .icon-home::before {
+            content: "🏠";
+        }
+
+        .icon-register::before {
+            content: "📝";
+        }
+
+        .icon-results::before {
+            content: "🏆";
+        }
+
+        .icon-certificates::before {
+            content: "🎓";
+        }
+
+        .icon-awarded::before {
+            content: "📜";
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <img src="https://bunny-wp-pullzone-wzghzn6pkc.b-cdn.net/wp-content/uploads/2024/10/%D9%88%D9%88%D9%8A.jpg"
+            alt="School Logo">
+        <h1>Welcome to School Competitions Management</h1>
+    </header>
+    <nav>
+        <button onclick="showSection('home')" class="icon-home"> Home</button>
+        <button onclick="showSection('register')" class="icon-register"> Register</button>
+        <button onclick="showSection('results')" class="icon-results"> Results</button>
+        <button onclick="showSection('certificates')" class="icon-certificates"> Certificates</button>
+        <button onclick="showSection('awarded')" class="icon-awarded"> Awarded Certificates</button>
+    </nav>
+
+    <!-- Home Section -->
+    <section id="home" class="active">
+        <h2>Available Competitions</h2>
+        <div class="horizontal-list" id="competitions-list">
+            <!-- Competitions will be added here via JS -->
+        </div>
+    </section>
+
+    <!-- Register Section -->
+    <section id="register">
+        <h2>Register for a Competition</h2>
+        <form id="register-form">
+            <input type="text" id="name" placeholder="Student Name" required>
+            <input type="text" id="national-id" placeholder="National ID" required>
+            <select id="competition" required>
+                <option value="">Select Competition</option>
+                <option value="Science Competition">Science Competition</option>
+                <option value="Math Competition">Math Competition</option>
+                <option value="Art Competition">Art Competition</option>
+                <option value="Sports Competition">Sports Competition</option>
+                <option value="Programming Competition">Programming Competition</option>
+                <option value="Literature Competition">Literature Competition</option>
+            </select>
+            <button type="submit">Register</button>
+        </form>
+    </section>
+    <!-- Results Section -->
+    <section id="results">
+        <h2>Competition Results</h2>
+        <div class="horizontal-list" id="results-list">
+            <!-- Results will be added here via JS -->
+        </div>
+        <img src="ChatGPT Image 22 ديسمبر 2025، 10_36_15 م.png" alt="">
+    </section>
+    <section id="certificates">
+        <h2>Generate Certificate</h2>
+        <input type="text" id="studentName" placeholder="Enter Student Name">
+        <select id="cert-competition">
+            <option value="Science Competition">Science Competition</option>
+            <option value="Math Competition">Math Competition</option>
+            <option value="Art Competition">Art Competition</option>
+            <option value="Sports Competition">Sports Competition</option>
+            <option value="Programming Competition">Programming Competition</option>
+            <option value="Literature Competition">Literature Competition</option>
+        </select>
+        <button onclick="generateCertificate()">Generate Certificate</button>
+    </section>
+    <!-- Awarded Certificates Section -->
+    <section id="awarded">
+        <h2>Awarded Certificates</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Competition</th>
+                    <th>Ranking</th>
+                    <th>Points</th>
+                </tr>
+            </thead>
+            <tbody id="awarded-list">
+                <!-- Awarded certificates will be added here via JS -->
+            </tbody>
+        </table>
+    </section>
+
+    <script>
+        function generateCertificate() {
+            const name = document.getElementById("studentName").value;
+            const cert = document.getElementById("certificate");
+            const certName = document.getElementById("certName");
+
+            if (name.trim() === "") {
+                alert("Please enter a name");
+                return;
+            }
+
+            certName.textContent = name;
+            cert.style.display = "block";
+        }
+        // Sample competitions data (زيادة العدد وإضافة درجة الصعوبة)
+        const competitions = [
+            { name: "Science Competition", date: "2025-10-01", difficulty: "medium" },
+            { name: "Math Competition", date: "2025-10-15", difficulty: "hard" },
+            { name: "Art Competition", date: "2025-10-20", difficulty: "easy" },
+            { name: "Sports Competition", date: "2025-10-25", difficulty: "medium" },
+            { name: "Programming Competition", date: "2025-11-01", difficulty: "hard" },
+            { name: "Literature Competition", date: "2025-11-05", difficulty: "easy" }
+        ];
+
+        // Display competitions in home section (مربعات أفقية زي النتائج)
+        const competitionsList = document.getElementById('competitions-list');
+        competitions.forEach((comp, index) => {
+            const div = document.createElement('div');
+            div.className = 'box';
+            div.textContent = `${comp.name} - Date: ${comp.date} - Difficulty: ${comp.difficulty.charAt(0).toUpperCase() + comp.difficulty.slice(1)}`;
+            competitionsList.appendChild(div);
+        });
+
+        // Save registrations in localStorage
+        document.getElementById('register-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const nationalId = document.getElementById('national-id').value;
+            const competition = document.getElementById('competition').value;
+            const registrations = JSON.parse(localStorage.getItem('registrations')) || [];
+            registrations.push({ name, nationalId, competition });
+            localStorage.setItem('registrations', JSON.stringify(registrations));
+            alert('Registration successful!');
+        });
+
+        // Display sample results (مربعات أفقية مع زيادة عدد الطلاب الاوائل)
+        const results = [
+            { name: "Ahmed", competition: "Science Competition", result: "1st Place" },
+            { name: "Sara", competition: "Math Competition", result: "2nd Place" },
+            { name: "Mohamed", competition: "Science Competition", result: "3rd Place" },
+            { name: "Fatima", competition: "Math Competition", result: "4th Place" },
+            { name: "Ali", competition: "Science Competition", result: "5th Place" },
+            { name: "Layla", competition: "Math Competition", result: "6th Place" },
+            { name: "Omar", competition: "Science Competition", result: "7th Place" },
+            { name: "Nour", competition: "Math Competition", result: "8th Place" }
+        ];
+        const resultsList = document.getElementById('results-list');
+        results.forEach((res, index) => {
+            const div = document.createElement('div');
+            div.className = 'box';
+            div.textContent = `${res.name} - ${res.competition}: ${res.result}`;
+            resultsList.appendChild(div);
+        });
+
+        // Generate certificate (simple download)
+        document.getElementById('generate-cert').addEventListener('click', function () {
+            const name = document.getElementById('cert-name').value;
+            const competition = document.getElementById('cert-competition').value;
+            alert(`Certificate for ${name} in ${competition} is ready for download! (Add PDF library for real certificates)`);
+            // Simple image download example
+            const link = document.createElement('a');
+            link.href = 'certificate-template.png'; // Replace with actual certificate image
+            link.download = `${name}-certificate.png`;
+            link.click();
+        });
+
+        // Display awarded certificates (مع الترتيب والنقاط)
+        const awarded = [
+            { name: "Ahmed", competition: "Science Competition", ranking: "1st", points: "95" },
+            { name: "Sara", competition: "Math Competition", ranking: "2nd", points: "90" },
+            { name: "Mohamed", competition: "Science Competition", ranking: "3rd", points: "85" },
+            { name: "Fatima", competition: "Math Competition", ranking: "4th", points: "80" },
+            { name: "Ali", competition: "Science Competition", ranking: "5th", points: "75" },
+            { name: "Layla", competition: "Math Competition", ranking: "6th", points: "70" },
+            { name: "Omar", competition: "Science Competition", ranking: "7th", points: "65" },
+            { name: "Nour", competition: "Math Competition", ranking: "8th", points: "60" }
+        ];
+        const awardedList = document.getElementById('awarded-list');
+        awarded.forEach(cert => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${cert.name}</td>
+                <td>${cert.competition}</td>
+                <td>${cert.ranking}</td>
+                <td>${cert.points}</td>
+            `;
+            awardedList.appendChild(tr);
+        });
+
+        // Function to switch sections
+        function showSection(sectionId) {
+            const sections = document.querySelectorAll('section');
+            sections.forEach(section => section.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+        }
+    </script>
+</body>
+
+</html>
